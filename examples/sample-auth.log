@@ -1,0 +1,7 @@
+Dec 15 09:12:01 lab-server sshd[101]: Failed password for root from 203.0.113.10 port 51234 ssh2
+Dec 15 09:12:03 lab-server sshd[101]: Failed password for root from 203.0.113.10 port 51234 ssh2
+Dec 15 09:12:05 lab-server sshd[101]: Invalid user admin from 203.0.113.10 port 51236 ssh2
+Dec 15 09:12:07 lab-server sshd[101]: Failed password for admin from 203.0.113.10 port 51236 ssh2
+Dec 15 09:12:09 lab-server sshd[101]: Failed password for ubuntu from 203.0.113.10 port 51238 ssh2
+Dec 15 09:12:11 lab-server sshd[101]: Failed password for root from 203.0.113.10 port 51240 ssh2
+Dec 15 09:15:44 lab-server sshd[140]: Accepted publickey for mh from 192.0.2.25 port 60122 ssh2

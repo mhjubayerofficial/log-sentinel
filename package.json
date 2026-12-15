@@ -1,0 +1,1 @@
+{"description":"Defensive auth-log analyser that flags SSH brute-force attempts. Runs fully offline.","keywords":["cybersecurity","soc","log-analysis","brute-force-detection","network-security"],"license":"MIT","main":"src/analyzer.js","name":"log-sentinel","scripts":{"test":"node --test"},"type":"module","version":"0.1.0"}
