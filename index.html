@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Log Sentinel — SSH brute-force detector demo</title>
+    <meta
+      name="description"
+      content="Paste an SSH/auth log and flag brute-force login attempts. Runs 100% in your browser — nothing is uploaded."
+    />
+    <style>
+      :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+      body { max-width: 52rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; line-height: 1.5; }
+      textarea { width: 100%; min-height: 12rem; font-family: ui-monospace, monospace; }
+      .row { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: end; margin: 1rem 0; }
+      button { padding: 0.55rem 1rem; cursor: pointer; }
+      input[type="number"] { width: 5rem; padding: 0.5rem; }
+      #error { color: #c0392b; min-height: 1.5em; }
+      section { margin-top: 1.5rem; }
+      .privacy { border: 1px solid currentColor; border-radius: 0.5rem; padding: 0.75rem 1rem; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>🛡️ Log Sentinel</h1>
+      <p>
+        Paste an SSH/auth log and flag brute-force login attempts, targeted
+        usernames, and logins that succeed after repeated failures.
+      </p>
+      <p class="privacy">
+        <strong>Private by design:</strong> analysis runs 100% in your
+        browser. Nothing is uploaded, stored, or sent anywhere. Only analyse
+        logs from systems you own or are authorised to test.
+      </p>
+    </header>
+
+    <main>
+      <label for="log-input"><strong>Auth log</strong></label>
+      <textarea
+        id="log-input"
+        placeholder="Dec 15 09:12:01 lab-server sshd[101]: Failed password for root from 203.0.113.10 port 51234 ssh2"
+        spellcheck="false"
+      ></textarea>
+
+      <div class="row">
+        <label>
+          Brute-force threshold (attempts per IP)<br />
+          <input id="threshold" type="number" min="1" step="1" value="5" />
+        </label>
+        <button id="analyze" type="button">Analyse log</button>
+        <button id="load-sample" type="button">Load sample log</button>
+        <button id="clear" type="button">Clear</button>
+      </div>
+
+      <p id="error" role="alert"></p>
+      <p id="summary" aria-live="polite">No analysis yet.</p>
+
+      <section aria-labelledby="alerts-heading">
+        <h2 id="alerts-heading">Alerts</h2>
+        <ul id="alerts"><li>No alerts yet.</li></ul>
+      </section>
+
+      <section aria-labelledby="by-ip-heading">
+        <h2 id="by-ip-heading">Activity by IP</h2>
+        <ul id="by-ip"><li>Nothing to show yet.</li></ul>
+      </section>
+
+      <section aria-labelledby="targeted-heading">
+        <h2 id="targeted-heading">Targeted usernames</h2>
+        <ul id="targeted"><li>Nothing to show yet.</li></ul>
+      </section>
+    </main>
+
+    <footer>
+      <p>
+        Built in public by
+        <a href="https://github.com/mhjubayerofficial">MH Jubayer</a> ·
+        <a href="https://github.com/mhjubayerofficial/log-sentinel">Source on GitHub</a>
+        · MIT licensed · Sample data is fictional (documentation IP ranges).
+      </p>
+    </footer>
+
+    <script type="module" src="./demo.js"></script>
+  </body>
+</html>

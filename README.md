@@ -17,6 +17,12 @@ Built in public by [MH Jubayer](https://github.com/mhjubayerofficial) while stud
 - Only analyse logs from systems you own or are authorised to test
 - Demo/sample data in this repo is fictional (documentation IP ranges: `192.0.2.0/24`, `198.51.100.0/24`, `203.0.113.0/24`)
 
+## Browser demo
+
+Open `index.html` (or the GitHub Pages site once enabled), paste an auth log
+or load the fictional sample, set the brute-force threshold, and analyse.
+It runs 100% in your browser — nothing is uploaded or stored.
+
 ## Usage
 
 ```js
@@ -40,7 +46,7 @@ npm test
 
 ## Roadmap
 
-- [ ] Browser demo (paste a log, analyse locally)
+- [x] Browser demo (paste a log, analyse locally)
 - [ ] Apache/Nginx access-log mode (404 scanning, suspicious user-agents)
 - [ ] Time-window detection (attempts per minute, not just totals)
 - [ ] Export a Markdown incident report
