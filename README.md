@@ -19,9 +19,11 @@ Built in public by [MH Jubayer](https://github.com/mhjubayerofficial) while stud
 
 ## Browser demo
 
-Open `index.html` (or the GitHub Pages site once enabled), paste an auth log
-or load the fictional sample, set the brute-force threshold, and analyse.
-It runs 100% in your browser — nothing is uploaded or stored.
+**Live demo:** https://mhjubayerofficial.github.io/log-sentinel/
+
+Paste an auth log or load the fictional sample, set the brute-force
+threshold, and analyse. It runs 100% in your browser — nothing is uploaded
+or stored. You can also open `index.html` locally.
 
 ## Usage
 
