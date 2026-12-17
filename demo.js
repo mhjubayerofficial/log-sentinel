@@ -8,6 +8,7 @@ export const SAMPLE_LOG = [
   "Dec 15 09:12:07 lab-server sshd[101]: Failed password for admin from 203.0.113.10 port 51236 ssh2",
   "Dec 15 09:12:09 lab-server sshd[101]: Failed password for ubuntu from 203.0.113.10 port 51238 ssh2",
   "Dec 15 09:12:11 lab-server sshd[101]: Failed password for root from 203.0.113.10 port 51240 ssh2",
+  "Dec 15 09:12:13 lab-server sshd[101]: Accepted password for root from 203.0.113.10 port 51242 ssh2",
   "Dec 15 09:15:44 lab-server sshd[140]: Accepted publickey for mh from 192.0.2.25 port 60122 ssh2",
 ].join("\n");
 
@@ -77,7 +78,10 @@ function wireDemo() {
       summary.textContent = formatSummary(result);
       renderList(
         alerts,
-        result.alerts.map((alert) => `⚠️ ${alert.message}`),
+        result.alerts.map(
+          (alert) =>
+            `${alert.severity === "critical" ? "🚨 CRITICAL" : "⚠️ HIGH"}: ${alert.message}`,
+        ),
         "✅ No alerts at this threshold.",
       );
       renderList(
@@ -91,9 +95,12 @@ function wireDemo() {
       );
       renderList(
         targeted,
-        result.targetedUsernames.map(
-          ({ username, attempts }) => `${username} — ${attempts} attempt(s)`,
-        ),
+        result.targetedUsernames
+          .slice(0, 10)
+          .map(
+            ({ username, attempts, sourceIpCount }) =>
+              `${username} — ${attempts} attempt(s) from ${sourceIpCount} IP(s)`,
+          ),
         "No targeted usernames found.",
       );
     } catch (err) {

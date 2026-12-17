@@ -43,6 +43,7 @@ function emptyIpRecord(ip) {
     invalidUser: 0,
     accepted: 0,
     usernames: new Set(),
+    failuresByUsername: new Map(),
   };
 }
 
@@ -54,8 +55,8 @@ function emptyIpRecord(ip) {
  *   totalLines: number, parsedEvents: number, unparsedLines: number,
  *   failed: number, invalidUser: number, accepted: number,
  *   byIp: Array<{ip:string, failed:number, invalidUser:number, accepted:number, usernames:string[]}>,
- *   targetedUsernames: Array<{username:string, attempts:number}>,
- *   alerts: Array<{type:string, ip:string, attempts:number, message:string}>
+ *   targetedUsernames: Array<{username:string, attempts:number, sourceIpCount:number, sourceIps:string[]}>,
+ *   alerts: Array<{type:string, severity:string, ip:string, attempts:number, message:string, username?:string, sameUsernameAttempts?:number}>
  * }}
  */
 export function analyzeAuthLog(text, options = {}) {
@@ -70,6 +71,8 @@ export function analyzeAuthLog(text, options = {}) {
   const lines = text.split(/\r?\n/).filter((line) => line.trim() !== "");
   const byIp = new Map();
   const usernameAttempts = new Map();
+  const successAlerts = [];
+  const alertedSuccesses = new Set();
   const counts = { failed: 0, invalidUser: 0, accepted: 0 };
   let parsedEvents = 0;
 
@@ -85,47 +88,83 @@ export function analyzeAuthLog(text, options = {}) {
 
       if (!byIp.has(ip)) byIp.set(ip, emptyIpRecord(ip));
       const record = byIp.get(ip);
+
+      // Sequence matters: only failures BEFORE this success count.
+      // A login that happened before the guessing started is not
+      // evidence the guessing worked.
+      if (type === "accepted") {
+        const priorAttempts = record.failed + record.invalidUser;
+        const key = `${ip}\0${username}`;
+        if (priorAttempts >= threshold && !alertedSuccesses.has(key)) {
+          alertedSuccesses.add(key);
+          const sameUsernameAttempts =
+            record.failuresByUsername.get(username) ?? 0;
+          successAlerts.push({
+            type: "success-after-failures",
+            severity: "critical",
+            ip,
+            username,
+            attempts: priorAttempts,
+            sameUsernameAttempts,
+            message:
+              `${ip} logged in as "${username}" after ${priorAttempts} ` +
+              `failed/invalid attempts (${sameUsernameAttempts} against ` +
+              `"${username}") — investigate this account now`,
+          });
+        }
+      }
+
       record[type] += 1;
       record.usernames.add(username);
 
       if (type !== "accepted") {
-        usernameAttempts.set(
+        record.failuresByUsername.set(
           username,
-          (usernameAttempts.get(username) ?? 0) + 1,
+          (record.failuresByUsername.get(username) ?? 0) + 1,
         );
+        if (!usernameAttempts.has(username)) {
+          usernameAttempts.set(username, { attempts: 0, sourceIps: new Set() });
+        }
+        const targeted = usernameAttempts.get(username);
+        targeted.attempts += 1;
+        targeted.sourceIps.add(ip);
       }
       break;
     }
   }
 
   const ipList = [...byIp.values()]
-    .map((record) => ({ ...record, usernames: [...record.usernames].sort() }))
+    .map(({ failuresByUsername, ...record }) => ({
+      ...record,
+      usernames: [...record.usernames].sort(),
+    }))
     .sort(
       (a, b) =>
         b.failed + b.invalidUser - (a.failed + a.invalidUser) ||
         a.ip.localeCompare(b.ip),
     );
 
-  const alerts = [];
+  const alerts = [...successAlerts];
   for (const record of ipList) {
     const attempts = record.failed + record.invalidUser;
     if (attempts >= threshold) {
       alerts.push({
         type: "brute-force",
+        severity: "high",
         ip: record.ip,
         attempts,
         message: `${record.ip} made ${attempts} failed/invalid login attempts (threshold ${threshold})`,
       });
     }
-    if (record.accepted > 0 && attempts >= threshold) {
-      alerts.push({
-        type: "success-after-failures",
-        ip: record.ip,
-        attempts,
-        message: `${record.ip} eventually logged in successfully after ${attempts} failed/invalid attempts — investigate this account now`,
-      });
-    }
   }
+  // Most urgent first: a possible compromise outranks guessing alone.
+  const severityRank = { critical: 0, high: 1 };
+  alerts.sort(
+    (a, b) =>
+      severityRank[a.severity] - severityRank[b.severity] ||
+      b.attempts - a.attempts ||
+      a.ip.localeCompare(b.ip),
+  );
 
   return {
     totalLines: lines.length,
@@ -133,9 +172,21 @@ export function analyzeAuthLog(text, options = {}) {
     unparsedLines: lines.length - parsedEvents,
     ...counts,
     byIp: ipList,
+    // Ranked by attempts; sourceIpCount separates one loud attacker
+    // from password spraying spread across many IPs.
     targetedUsernames: [...usernameAttempts.entries()]
-      .map(([username, attempts]) => ({ username, attempts }))
-      .sort((a, b) => b.attempts - a.attempts || a.username.localeCompare(b.username)),
+      .map(([username, { attempts, sourceIps }]) => ({
+        username,
+        attempts,
+        sourceIpCount: sourceIps.size,
+        sourceIps: [...sourceIps].sort(),
+      }))
+      .sort(
+        (a, b) =>
+          b.attempts - a.attempts ||
+          b.sourceIpCount - a.sourceIpCount ||
+          a.username.localeCompare(b.username),
+      ),
     alerts,
   };
 }

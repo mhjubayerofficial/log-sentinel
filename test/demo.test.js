@@ -3,12 +3,21 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { SAMPLE_LOG, analyzeDemoInput, formatSummary } from "../demo.js";
 
-test("sample log triggers a brute-force alert in the demo", () => {
+test("sample log triggers critical + brute-force alerts in the demo", () => {
   const result = analyzeDemoInput(SAMPLE_LOG, 5);
-  assert.equal(result.alerts.length, 1);
-  assert.equal(result.alerts[0].type, "brute-force");
-  assert.equal(result.alerts[0].ip, "203.0.113.10");
-  assert.match(formatSummary(result), /7 events parsed/);
+  assert.equal(result.alerts.length, 2);
+  assert.equal(result.alerts[0].type, "success-after-failures");
+  assert.equal(result.alerts[0].severity, "critical");
+  assert.equal(result.alerts[0].username, "root");
+  assert.equal(result.alerts[1].type, "brute-force");
+  assert.equal(result.alerts[1].ip, "203.0.113.10");
+  assert.match(formatSummary(result), /8 events parsed/);
+  assert.deepEqual(result.targetedUsernames[0], {
+    username: "root",
+    attempts: 3,
+    sourceIpCount: 1,
+    sourceIps: ["203.0.113.10"],
+  });
 });
 
 test("demo rejects empty input and bad thresholds with friendly errors", () => {

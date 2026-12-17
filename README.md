@@ -7,8 +7,8 @@ Built in public by [MH Jubayer](https://github.com/mhjubayerofficial) while stud
 ## What it detects
 
 - **Brute force** — one IP making many failed/invalid login attempts (default threshold: 5)
-- **Success after failures** — an IP that eventually logs in after repeated failures, which needs immediate investigation
-- **Targeted usernames** — which accounts attackers are guessing (`root`, `admin`, ...)
+- **Success after failures (critical)** — an IP that logs in *after* repeated failures, naming the account; a login that happened before the guessing started does not raise this alert, so it stays trustworthy
+- **Top targeted usernames** — which accounts attackers are guessing (`root`, `admin`, ...), ranked by attempts and showing how many source IPs targeted each one (one loud attacker vs. password spraying)
 - Per-IP summary of failed, invalid-user, and accepted logins
 
 ## Privacy & ethics
@@ -37,8 +37,12 @@ console.log(result.alerts);
 Example output for `examples/sample-auth.log`:
 
 ```text
-203.0.113.10 made 6 failed/invalid login attempts (threshold 5)
+🚨 CRITICAL: 203.0.113.10 logged in as "root" after 6 failed/invalid attempts (3 against "root") — investigate this account now
+⚠️ HIGH: 203.0.113.10 made 6 failed/invalid login attempts (threshold 5)
 ```
+
+Alerts are sorted most urgent first: a possible compromise outranks
+guessing alone.
 
 ## Run the tests
 
@@ -49,6 +53,7 @@ npm test
 ## Roadmap
 
 - [x] Browser demo (paste a log, analyse locally)
+- [x] Sequence-aware success-after-failures critical alert + ranked targeted usernames
 - [ ] Apache/Nginx access-log mode (404 scanning, suspicious user-agents)
 - [ ] Time-window detection (attempts per minute, not just totals)
 - [ ] Export a Markdown incident report
